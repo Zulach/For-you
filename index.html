@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            background-color: #fce4ec; /* Light pink background */
+            font-family: 'Nunito', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Prevents scrollbars when button moves */
+            text-align: center;
+        }
+
+        .container {
+            position: relative;
+        }
+
+        h1 {
+            color: #d81b60;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .gif-container img {
+            width: 200px;
+            height: auto;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        #yes-btn {
+            background-color: #ff4081;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 64, 129, 0.4);
+        }
+
+        #yes-btn:hover {
+            transform: scale(1.1);
+            background-color: #f50057;
+        }
+
+        #no-btn {
+            background-color: #ffffff;
+            color: #333;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            position: relative; /* Needed for movement logic */
+        }
+
+        .shy-text {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 10px;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        /* Success Message Styling */
+        .success-message {
+            display: none;
+        }
+        
+        .meme-img {
+            max-width: 300px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="proposal-content">
+            <div class="gif-container">
+                <img src="./stitch other.jpg" alt="Cute Cat" id="main-image">
+            </div>
+            
+            <h1 id="question">Ashley, will you be my valentine?</h1>
+            
+            <div class="btn-group">
+                <button id="yes-btn">Yes</button>
+                <button id="no-btn">No</button>
+            </div>
+            <p class="shy-text" id="shy-text">"no" seems a bit shy...</p>
+        </div>
+
+        <div id="success-content" class="success-message">
+            <h1>YAY! 💖</h1>
+            
+            <video class="meme" autoplay loop playsinline controls width="300">
+                <source src="./WhatsApp Video 2026-01-31 at 20.05.11.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        
+            <p>I knew you would say yes! :)</p>
+        </div>
+
+    <script>
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const question = document.getElementById('question');
+        const proposalContent = document.getElementById('proposal-content');
+        const successContent = document.getElementById('success-content');
+        const shyText = document.getElementById('shy-text');
+
+        // Logic to make the "No" button run away
+        function moveNoButton() {
+            // Get window dimensions
+            const containerRect = document.querySelector('.container').getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+
+            // Calculate random position within the viewport
+            // We ensure it stays somewhat visible
+            const i = Math.floor(Math.random() * (window.innerWidth - btnRect.width));
+            const j = Math.floor(Math.random() * (window.innerHeight - btnRect.height));
+
+            noBtn.style.position = 'fixed'; // Change to fixed to move freely
+            noBtn.style.left = i + 'px';
+            noBtn.style.top = j + 'px';
+            
+            // Show the little text hint
+            shyText.style.opacity = 1;
+        }
+
+        // Trigger move on hover (desktop) or touch (mobile)
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('touchstart', moveNoButton);
+
+        // Logic for the "Yes" button
+        yesBtn.addEventListener('click', () => {
+            // Hide proposal, show success
+            proposalContent.style.display = 'none';
+            successContent.style.display = 'block';
+
+            // Trigger Confetti Explosion
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function random(min, max) {
+              return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function() {
+              var timeLeft = animationEnd - Date.now();
+
+              if (timeLeft <= 0) {
+                return clearInterval(interval);
+              }
+
+              var particleCount = 50 * (timeLeft / duration);
+              // since particles fall down, start a bit higher than random
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: random(0.1, 0.3), y: Math.random() - 0.2 } }));
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: random(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        });
+    </script>
+</body>
+</html>
